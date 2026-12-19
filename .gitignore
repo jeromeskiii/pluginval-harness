@@ -1,0 +1,5 @@
+node_modules/
+.pv/
+.env.local
+*.jsonl.bak
+.DS_Store

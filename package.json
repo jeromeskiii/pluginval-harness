@@ -1,0 +1,18 @@
+{
+  "name": "pluginval-harness",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Confined coding-agent harness implementing harness_architecture_guide.md for pluginval (audio plugin validation)",
+  "bin": {
+    "pluginval-harness": "./src/cli/main.mjs"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "lint:imports": "node test/import-boundaries.test.mjs",
+    "validate:fixture": "node src/cli/main.mjs replay --fixture fixtures/week1-pluginval.jsonl --workspace fixtures/demo-ws --yes --json",
+    "smoke": "node src/cli/main.mjs smoke --json"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  }
+}
