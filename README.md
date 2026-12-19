@@ -5,7 +5,8 @@ built to [`harness_architecture_guide.md`](/Users/ohmskiii/Downloads/harness_arc
 Zero npm dependencies, Node 24 ESM, headless NDJSON CLI first.
 
 - Architecture map: [docs/guide-compliance.md](docs/guide-compliance.md)
-- Tests: `npm test`
+- Tests: `npm test` (live pluginval tests skip when the binary/plugin is missing)
+- CI: `.github/workflows/ci.yml` — Node 24, unit tests, import lint, offline replay
 
 ## Layout
 
@@ -50,6 +51,7 @@ Offline replay:
 
 ```sh
 node src/cli/main.mjs replay --fixture fixtures/week1-pluginval.jsonl --workspace fixtures/demo-ws --yes --json
+# fixture goal: "List plugins in the workspace" (pluginval_list — no live binary)
 ```
 
 Live LLM:

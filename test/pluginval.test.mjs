@@ -1,9 +1,11 @@
 // pluginval integration — doctor, strictness help, validate gain VST3, S1 path rules.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {accessSync, constants as fsConstants} from 'node:fs';
 import {mkdir, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {buildSeams} from '../src/runtime/compose.mjs';
+import {readConfig} from '../src/runtime/config.mjs';
 import {
 	isAuId,
 	normalizeValidateReport,
@@ -12,13 +14,27 @@ import {
 } from '../src/runtime/pluginval-seam.mjs';
 import {makeTempDirs, makeConfig} from './helpers.mjs';
 
-const PLUGINVAL_ROOT = path.resolve('/Volumes/Extreme SSD/Gitclones/AU-VST-CLAP_TLS/pluginval');
+const exists = target => {
+	try {
+		accessSync(target, fsConstants.F_OK);
+		return true;
+	} catch {
+		return false;
+	}
+};
+
+const defaults = readConfig();
+const PLUGINVAL_ROOT = defaults.pluginvalRoot;
 const GAIN_VST3 = path.resolve(
 	PLUGINVAL_ROOT,
 	'Builds/Release/tests/test_plugins/gain/pluginval_gain_artefacts/Release/VST3/pluginval Gain.vst3',
 );
+const HAS_PLUGINVAL_BIN = exists(defaults.pluginvalBin);
+const HAS_GAIN_VST3 = exists(GAIN_VST3);
+const skipLive = !HAS_PLUGINVAL_BIN ? 'pluginval binary not available' : false;
+const skipGain = !HAS_PLUGINVAL_BIN || !HAS_GAIN_VST3 ? 'pluginval gain VST3 not available' : false;
 
-test('pluginval seam: doctor reports real pluginval version', async () => {
+test('pluginval seam: doctor reports real pluginval version', {skip: skipLive}, async () => {
 	const dirs = await makeTempDirs();
 	const config = makeConfig(dirs);
 	const seams = buildSeams(config);
@@ -32,7 +48,7 @@ test('pluginval seam: doctor reports real pluginval version', async () => {
 	}
 });
 
-test('pluginval_strictness_help lists tests at level 1', async () => {
+test('pluginval_strictness_help lists tests at level 1', {skip: skipLive}, async () => {
 	const dirs = await makeTempDirs();
 	const config = makeConfig(dirs);
 	const seams = buildSeams(config);
@@ -46,7 +62,7 @@ test('pluginval_strictness_help lists tests at level 1', async () => {
 	}
 });
 
-test('pluginval_validate runs strictness 1 on the gain VST3', async () => {
+test('pluginval_validate runs strictness 1 on the gain VST3', {skip: skipGain}, async () => {
 	const dirs = await makeTempDirs();
 	const config = makeConfig(dirs, {processTimeoutMs: 120_000});
 	const seams = buildSeams(config);
@@ -156,7 +172,7 @@ test('pluginval listPlugins scans workspace bundles and resolves bare names', as
 	}
 });
 
-test('pluginval_validate resolves bare "gain" under pluginval workspace at strictness 5', async () => {
+test('pluginval_validate resolves bare "gain" under pluginval workspace at strictness 5', {skip: skipGain}, async () => {
 	const dirs = await makeTempDirs();
 	const config = makeConfig(dirs, {
 		workspace: PLUGINVAL_ROOT,

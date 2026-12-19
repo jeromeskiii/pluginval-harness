@@ -26,7 +26,7 @@ export async function makeTempDirs() {
 
 export function makeConfig(dirs, overrides = {}) {
 	return {
-		...readConfig({}),
+		...readConfig(),
 		workspace: dirs.workspace,
 		sessionDir: dirs.sessionDir,
 		spillDir: dirs.spillDir,

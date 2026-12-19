@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    name: Test + import lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      # Zero npm dependencies — Node built-ins only.
+      - name: Unit tests
+        run: npm test
+
+      - name: Import boundaries
+        run: npm run lint:imports
+
+      - name: Offline fixture replay
+        run: npm run validate:fixture
